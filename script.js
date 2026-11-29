@@ -276,6 +276,7 @@
           text: e ? e.count : toUtc(date).getUTCDate(),
         });
         const cls = `wd${e ? " on" : ""}${date === today ? " today" : ""}`;
+        const stagger = `--i:${i}`;
         const label = `${formatDate(date)}: ${e ? plural(e.count, "activity") : "nothing logged"}`;
         return e
           ? el(
@@ -285,56 +286,174 @@
                 class: cls,
                 "data-date": date,
                 "aria-label": label,
+                style: stagger,
               },
               wd,
               ring,
             )
           : el(
               "div",
-              { class: cls, role: "img", "aria-label": label },
+              { class: cls, role: "img", "aria-label": label, style: stagger },
               wd,
               ring,
             );
       }),
     );
-    $("#week-card").hidden = false;
     renderHeat(today);
+    $("#week-card").classList.remove("pending");
     week.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-date]");
       if (b) goToDay(b.dataset.date);
     });
   }
 
-  /* ---------- 26-week heatmap ---------- */
+  /* ---------- Motion ---------- */
+
+  // One orchestrated moment on load (week dots, then the heatmap wave, then a ping on today).
+  // `onReveal` replays the same fill once when the calendar and radar first scroll into view.
+  const MOTION = { onLoad: true, onReveal: true };
+
+  /** Runs `play` the first time `node` is on screen. Returns true if it took over. */
+  const canReveal = () =>
+    MOTION.onReveal && !reduceMotion() && "IntersectionObserver" in window;
+
+  function onFirstView(node, play, threshold = 0.2) {
+    if (!canReveal()) return false;
+    node.classList.add("wait");
+    const io = new IntersectionObserver(
+      (hits) => {
+        if (!hits.some((h) => h.isIntersecting)) return;
+        io.disconnect();
+        node.classList.remove("wait");
+        node.classList.add("play");
+        play?.();
+        setTimeout(() => node.classList.remove("play"), 2400);
+      },
+      { threshold },
+    );
+    io.observe(node);
+    return true;
+  }
+
+  /* ---------- Tooltip ---------- */
+
+  function tipContent(node) {
+    const date = node.dataset.date;
+    if (!date)
+      return node.dataset.tipText
+        ? [el("b", { text: node.dataset.tipText })]
+        : null;
+    const head = el("b", {
+      text: formatDate(date, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      }),
+    });
+    const e = state.byDate.get(date);
+    if (!e) return [head, el("span", { text: "Nothing logged" })];
+    const line = [plural(e.count, "thing"), e.title]
+      .filter(Boolean)
+      .join(" · ");
+    return [
+      head,
+      el("span", { text: line }),
+      e.tags.length
+        ? el("span", {
+            class: "tg",
+            text: e.tags.map((t) => `#${t}`).join(" "),
+          })
+        : null,
+    ].filter(Boolean);
+  }
+
+  function setupTip() {
+    const tip = $("#tip");
+    let current = null;
+    const hide = () => {
+      current = null;
+      tip.classList.remove("on");
+    };
+    const show = (target) => {
+      const content = tipContent(target);
+      if (!content) return hide();
+      current = target;
+      tip.replaceChildren(...content);
+      const r = target.getBoundingClientRect();
+      const w = tip.offsetWidth,
+        h = tip.offsetHeight;
+      const x = Math.max(
+        8,
+        Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8),
+      );
+      const y = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10;
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+      tip.classList.add("on");
+    };
+    document.addEventListener("pointerover", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const t = e.target.closest(".tp");
+      if (t && t !== current) show(t);
+      else if (!t) hide();
+    });
+    document.addEventListener("focusin", (e) => {
+      const t = e.target.closest?.(".tp");
+      if (t && e.target.matches(":focus-visible")) show(t);
+    });
+    document.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", hide);
+    addEventListener("scroll", hide, { passive: true });
+  }
+
+  /* ---------- 26-week heatmap (hero) ---------- */
+
+  const levelFor = (n) => (n <= 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
 
   function renderHeat(today) {
     const weekday = (toUtc(today).getUTCDay() + 6) % 7;
     const start = addDays(today, -(weekday + 25 * 7));
+    const months = [];
+    let last = -1;
+    for (let c = 0; c < 26; c++) {
+      const mo = +addDays(start, c * 7).slice(5, 7) - 1;
+      if (mo !== last) {
+        months.push(
+          el("span", {
+            text: MONTHS[mo].slice(0, 3),
+            style: `grid-column:${c + 1}`,
+          }),
+        );
+        last = mo;
+      }
+    }
     const cells = Array.from({ length: 26 * 7 }, (_, i) => {
       const date = addDays(start, i);
       if (date > today) return el("span", { class: "gap" });
       const e = state.byDate.get(date);
-      if (!e) return el("span", { title: formatDate(date) });
-      const label = `${formatDate(date)}: ${plural(e.count, "activity")}`;
+      const pos = `--c:${Math.floor(i / 7)};--r:${i % 7}`;
+      const now = date === today ? " now" : "";
+      if (!e)
+        return el("span", { class: `tp${now}`, "data-date": date, style: pos });
       return el("button", {
         type: "button",
-        class: `l${Math.min(4, levelFor(e.count))}`,
+        class: `tp fill l${levelFor(e.count)}${now}`,
         "data-date": date,
-        title: label,
-        "aria-label": label,
+        "aria-label": `${formatDate(date)}: ${plural(e.count, "activity")}`,
+        style: pos,
       });
     });
+    $("#heat-months").replaceChildren(...months);
     const heat = $("#heat");
     heat.replaceChildren(...cells);
+    heat.classList.toggle("play", MOTION.onLoad);
     heat.onclick = (ev) => {
       const b = ev.target.closest("button[data-date]");
       if (b) goToDay(b.dataset.date);
     };
   }
 
-  /* ---------- Calendar ---------- */
-
-  const levelFor = (n) => (n <= 1 ? 1 : n <= 3 ? 2 : n <= 5 ? 3 : 4);
+  /* ---------- Calendar: month rings + year in pixels ---------- */
 
   function monthBounds() {
     const now = new Date();
@@ -350,6 +469,10 @@
     return { min, max };
   }
 
+  const firstOffset = (y, m) =>
+    (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // Monday first
+  const daysIn = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+
   function renderCalendar() {
     const { y, m } = state.view;
     const today = todayISO();
@@ -361,69 +484,153 @@
     $("#next").disabled = index >= max;
     $("#cal-year").value = y;
 
-    const offset = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // weeks start on Monday
-    const total = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-    const cells = Array.from({ length: offset }, () =>
-      el("div", { class: "day pad" }),
-    );
+    // Always 42 cells (6 weeks) so the card never changes height between months.
+    const offset = firstOffset(y, m);
+    const total = daysIn(y, m);
     let logged = 0,
       things = 0;
-
-    for (let d = 1; d <= total; d++) {
+    const cells = Array.from({ length: 42 }, (_, k) => {
+      const d = k - offset + 1;
+      if (d < 1 || d > total)
+        return el("div", { class: "day pad", "aria-hidden": "true" });
       const date = `${monthKey(y, m)}-${pad(d)}`;
       const e = state.byDate.get(date);
       const cls = `day${date === today ? " today" : ""}${date > today ? " future" : ""}`;
-      if (e) {
-        logged++;
-        things += e.did.length;
-        const label = `${formatDate(date)}: ${plural(e.count, "activity")}`;
-        cells.push(
-          el(
-            "button",
-            {
-              type: "button",
-              class: `${cls} l${levelFor(e.count)}`,
-              "data-date": date,
-              title: label,
-              "aria-label": label,
-            },
-            el("b", { text: d }),
-            el("span", { class: "n", text: e.count }),
-          ),
-        );
-      } else {
-        cells.push(el("div", { class: cls }, el("b", { text: d })));
-      }
-    }
+      const wave = `--i:${(k % 7) + Math.floor(k / 7)}`;
+      if (!e)
+        return el("div", { class: cls, style: wave }, el("span", { text: d }));
+      logged++;
+      things += e.count;
+      return el(
+        "button",
+        {
+          type: "button",
+          class: `${cls} tp fill l${levelFor(e.count)}`,
+          "data-date": date,
+          "aria-label": `${formatDate(date)}: ${plural(e.count, "activity")}`,
+          style: wave,
+        },
+        el("span", { text: d }),
+      );
+    });
     $("#cal-days").replaceChildren(...cells);
     $("#cal-summary").textContent = logged
-      ? `${plural(logged, "day")} logged, ${plural(things, "thing")} done`
+      ? `${plural(logged, "day")} logged · ${plural(things, "thing")}`
       : "Nothing logged this month";
 
-    // Year strip: one bar per month, scaled to the busiest month of the year.
-    const sums = Array.from({ length: 12 }, (_, i) =>
-      state.entries
-        .filter((e) => e.date.startsWith(monthKey(y, i)))
-        .reduce((n, e) => n + e.count, 0),
-    );
-    const peak = Math.max(1, ...sums);
-    $("#year-strip").replaceChildren(
-      ...sums.map((sum, i) => {
-        const bar = el("i");
-        bar.style.height = `${Math.max(6, (sum / peak) * 40)}px`;
-        return el(
-          "button",
-          {
-            type: "button",
-            class: "mbar",
-            "data-month": i,
-            "aria-current": i === m ? "true" : null,
-            "aria-label": `${MONTHS[i]} ${y}: ${plural(sum, "activity")}`,
-          },
-          bar,
-          MONTHS[i].slice(0, 3),
-        );
-      }),
+    renderYear();
+    renderFacts();
+  }
+
+  function renderYear() {
+    const { y, m } = state.view;
+    const { min, max } = monthBounds();
+    let yearDays = 0;
+    const tiles = Array.from({ length: 12 }, (_, i) => {
+      const prefix = monthKey(y, i);
+      const offset = firstOffset(y, i);
+      const total = daysIn(y, i);
+      let days = 0,
+        things = 0;
+      const cells = Array.from({ length: 42 }, (_, k) => {
+        const d = k - offset + 1;
+        if (d < 1 || d > total) return el("i", { class: "e" });
+        const e = state.byDate.get(`${prefix}-${pad(d)}`);
+        if (!e) return el("i");
+        days++;
+        things += e.count;
+        return el("i", {
+          class: `fill l${levelFor(e.count)}`,
+          style: `--w:${Math.floor(k / 7)}`,
+        });
+      });
+      yearDays += days;
+      const idx = y * 12 + i;
+      const summary = `${MONTHS[i]} ${y}: ${plural(days, "day")}, ${plural(things, "thing")}`;
+      return el(
+        "button",
+        {
+          type: "button",
+          class: "mt tp",
+          "data-month": i,
+          "data-tip-text": summary,
+          "aria-label": summary,
+          "aria-current": i === m ? "true" : null,
+          disabled: idx < min || idx > max,
+          style: `--t:${i}`,
+        },
+        el(
+          "span",
+          { class: "mt-top" },
+          el("b", { text: MONTHS[i].slice(0, 3) }),
+          el("em", { text: things || "" }),
+        ),
+        el("span", { class: "mt-grid" }, ...cells),
+      );
+    });
+    $("#months").replaceChildren(...tiles);
+    $("#year-sum").textContent = yearDays
+      ? `${plural(yearDays, "day")} logged in ${y}`
+      : `Nothing logged in ${y}`;
+  }
+
+  function renderFacts() {
+    const { y, m } = state.view;
+    const list = state.entries
+      .filter((e) => e.date.startsWith(monthKey(y, m)))
+      .reverse(); // oldest first
+    const fact = (label, value, sub, props = {}) => {
+      const link = Boolean(props["data-date"]);
+      return el(
+        link ? "button" : "div",
+        { class: "fact", type: link ? "button" : null, ...props },
+        el("span", { class: "k", text: label }),
+        el(
+          "span",
+          { class: "val" },
+          el("b", { class: value ? "" : "none", text: value || "None yet" }),
+          value && sub ? el("small", { text: sub }) : null,
+        ),
+      );
+    };
+
+    let best = null,
+      run = 0,
+      bestRun = 0,
+      prev = null;
+    const tags = new Map();
+    for (const e of list) {
+      if (!best || e.count >= best.count) best = e;
+      run = prev && addDays(prev, 1) === e.date ? run + 1 : 1;
+      bestRun = Math.max(bestRun, run);
+      prev = e.date;
+      for (const t of e.tags) {
+        const k = t.toLowerCase();
+        tags.set(k, {
+          name: tags.get(k)?.name || t,
+          n: (tags.get(k)?.n || 0) + 1,
+        });
+      }
+    }
+    const top = [...tags.values()].sort(
+      (a, b) => b.n - a.n || a.name.localeCompare(b.name),
+    )[0];
+    const dayName = (d) =>
+      formatDate(d, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: undefined,
+      });
+    $("#facts").replaceChildren(
+      fact(
+        "Best day",
+        best && dayName(best.date),
+        best && plural(best.count, "thing"),
+        best ? { "data-date": best.date } : {},
+      ),
+      fact("Top tag", top && `#${top.name}`, top && plural(top.n, "day")),
+      fact("Longest run", bestRun && plural(bestRun, "day"), "in a row"),
     );
   }
 
@@ -432,28 +639,29 @@
     sel.replaceChildren(
       ...years.map((yr) => el("option", { value: yr, text: yr })),
     );
-    const shift = (delta) => {
-      const idx = Math.min(
-        Math.max(state.view.y * 12 + state.view.m + delta, monthBounds().min),
-        monthBounds().max,
-      );
+    const clamp = (idx) =>
+      Math.min(Math.max(idx, monthBounds().min), monthBounds().max);
+    const go = (idx) => {
+      idx = clamp(idx);
       state.view = { y: Math.floor(idx / 12), m: idx % 12 };
       renderCalendar();
     };
-    $("#prev").addEventListener("click", () => shift(-1));
-    $("#next").addEventListener("click", () => shift(1));
-    sel.addEventListener("change", () => {
-      state.view.y = +sel.value;
-      renderCalendar();
-    });
-    $("#year-strip").addEventListener("click", (e) => {
-      const b = e.target.closest(".mbar");
-      if (b) {
-        state.view.m = +b.dataset.month;
-        renderCalendar();
-      }
+    $("#prev").addEventListener("click", () =>
+      go(state.view.y * 12 + state.view.m - 1),
+    );
+    $("#next").addEventListener("click", () =>
+      go(state.view.y * 12 + state.view.m + 1),
+    );
+    sel.addEventListener("change", () => go(+sel.value * 12 + state.view.m));
+    $("#months").addEventListener("click", (e) => {
+      const b = e.target.closest(".mt");
+      if (b && !b.disabled) go(state.view.y * 12 + +b.dataset.month);
     });
     $("#cal-days").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-date]");
+      if (b) goToDay(b.dataset.date);
+    });
+    $("#facts").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-date]");
       if (b) goToDay(b.dataset.date);
     });
@@ -741,23 +949,73 @@
     setTimeout(() => target.classList.remove("flash"), 1800);
   }
 
-  /* ---------- Tag breakdown ---------- */
+  /* ---------- Tag radar ---------- */
 
-  const PALETTE = [
-    "#059669",
-    "#6366f1",
-    "#f59e0b",
-    "#0ea5e9",
-    "#ec4899",
-    "#8b5cf6",
-  ];
-  const OTHER = "#98a2b3";
+  const MAX_AXES = 8;
+  const MIN_AXES = 3;
   let tagRange = "all";
+  const radar = {
+    n: 0,
+    vals: [],
+    target: [],
+    shape: null,
+    dots: [],
+    raf: 0,
+    held: false,
+  };
   const svgEl = (tag, attrs) => {
     const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     return n;
   };
+  const unit = (i, n) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; // first axis points straight up
+    return [Math.cos(a), Math.sin(a)];
+  };
+
+  function paintRadar(vals) {
+    radar.vals = vals;
+    radar.shape?.setAttribute(
+      "points",
+      vals
+        .map((v, i) =>
+          unit(i, vals.length)
+            .map((u) => (u * v).toFixed(4))
+            .join(","),
+        )
+        .join(" "),
+    );
+    radar.dots.forEach((dot, i) => {
+      const [ux, uy] = unit(i, vals.length);
+      dot.setAttribute("cx", (ux * vals[i]).toFixed(4));
+      dot.setAttribute("cy", (uy * vals[i]).toFixed(4));
+    });
+  }
+
+  function tweenRadar(from, to, ms) {
+    cancelAnimationFrame(radar.raf);
+    if (reduceMotion() || !ms) return paintRadar(to);
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const ease = 1 - Math.pow(1 - k, 3);
+      paintRadar(
+        to.map((v, i) => (from[i] ?? 0) + (v - (from[i] ?? 0)) * ease),
+      );
+      if (k < 1) radar.raf = requestAnimationFrame(step);
+    };
+    radar.raf = requestAnimationFrame(step);
+  }
+
+  function hotAxis(i, on) {
+    radar.dots[i]?.classList.toggle("hot", on);
+    $("#radar")
+      .querySelector(`.rl[data-i="${i}"]`)
+      ?.classList.toggle("hot", on);
+    $("#tag-list")
+      .querySelector(`.tag-row[data-i="${i}"]`)
+      ?.classList.toggle("hot", on);
+  }
 
   function renderTags() {
     const now = todayISO();
@@ -782,12 +1040,16 @@
     const sorted = [...counts.values()].sort(
       (a, b) => b.n - a.n || a.name.localeCompare(b.name),
     );
-    const total = sorted.reduce((s, t) => s + t.n, 0);
-    const donut = $("#donut"),
+    const top = sorted.slice(0, MAX_AXES);
+    const box = $("#radar-box"),
+      host = $("#radar"),
       list = $("#tag-list");
+    const showRadar = top.length >= MIN_AXES;
+    box.hidden = !showRadar;
+    $(".ins-wrap").classList.toggle("solo", !showRadar);
+    cancelAnimationFrame(radar.raf);
 
-    if (!total) {
-      donut.replaceChildren();
+    if (!sorted.length) {
       list.replaceChildren(
         el("li", {
           class: "muted",
@@ -796,74 +1058,107 @@
       );
       return;
     }
-    const top = sorted.slice(0, 6).map((t, i) => ({ ...t, color: PALETTE[i] }));
-    const rest = sorted.slice(6).reduce((s, t) => s + t.n, 0);
-    const slices = rest
-      ? [...top, { name: "Other", key: "", n: rest, color: OTHER }]
-      : top;
 
-    const C = 2 * Math.PI * 40;
-    const svg = svgEl("svg", { viewBox: "0 0 100 100", "aria-hidden": "true" });
-    svg.append(svgEl("circle", { cx: 50, cy: 50, r: 40, stroke: "#eef1f4" }));
-    let offset = 0;
-    for (const s of slices) {
-      const len = (s.n / total) * C;
-      svg.append(
-        svgEl("circle", {
-          cx: 50,
-          cy: 50,
-          r: 40,
-          stroke: s.color,
-          "stroke-dasharray": `${Math.max(0, len - 1.5)} ${C - Math.max(0, len - 1.5)}`,
-          "stroke-dashoffset": -offset,
-        }),
+    if (showRadar) {
+      const n = top.length;
+      const max = Math.max(4, Math.ceil(top[0].n / 4) * 4); // rings land on whole numbers
+      const target = top.map((t) => t.n / max);
+      const poly = (k) =>
+        Array.from({ length: n }, (_, i) =>
+          unit(i, n)
+            .map((u) => (u * k).toFixed(4))
+            .join(","),
+        ).join(" ");
+
+      const g = svgEl("g", { class: "rg" });
+      [0.25, 0.5, 0.75, 1].forEach((k) =>
+        g.append(
+          svgEl("polygon", {
+            class: `ring${k === 1 ? " out" : ""}`,
+            points: poly(k),
+          }),
+        ),
       );
-      offset += len;
-    }
-    donut.replaceChildren(
-      svg,
-      el(
-        "div",
-        { class: "mid" },
-        el("b", { text: sorted.length }),
-        el("span", { text: sorted.length === 1 ? "tag" : "tags" }),
-      ),
-    );
-    donut.setAttribute(
-      "aria-label",
-      `Tag breakdown across ${plural(days, "day")}`,
-    );
+      for (let i = 0; i < n; i++) {
+        const [ux, uy] = unit(i, n);
+        g.append(
+          svgEl("line", { class: "spoke", x1: 0, y1: 0, x2: ux, y2: uy }),
+        );
+      }
+      radar.shape = svgEl("polygon", { class: "shape" });
+      radar.dots = top.map(() => svgEl("circle", { class: "dot", r: 0.05 }));
+      g.append(radar.shape, ...radar.dots);
+      const svg = svgEl("svg", {
+        viewBox: "0 0 100 100",
+        "aria-hidden": "true",
+      });
+      svg.append(g);
 
-    const max = slices[0].n;
-    list.replaceChildren(
-      ...slices.map((s) => {
-        const bar = el("u");
-        bar.style.width = `${(s.n / max) * 100}%`;
-        bar.style.background = s.color;
-        const dot = el("i");
-        dot.style.background = s.color;
-        const row = el(
+      const chips = top.map((t, i) => {
+        const [ux, uy] = unit(i, n);
+        const label = `${t.name}: ${plural(t.n, "day")}`;
+        return el("button", {
+          type: "button",
+          class: "rl tp",
+          "data-tag": t.key,
+          "data-i": i,
+          "data-tip-text": label,
+          "aria-label": `${label}. Show entries`,
+          style: `--ux:${ux.toFixed(4)};--uy:${uy.toFixed(4)}`,
+          text: t.name,
+        });
+      });
+      host.replaceChildren(svg, ...chips);
+      $("#radar-note").textContent = `Outer ring = ${plural(max, "day")}`;
+
+      // Morph from the previous shape; if it was never shown, grow from the centre once it scrolls into view.
+      const from = radar.n === n ? radar.vals : new Array(n).fill(0);
+      radar.n = n;
+      radar.target = target;
+      if (radar.held) paintRadar(new Array(n).fill(0));
+      else tweenRadar(from, target, 650);
+    }
+
+    const rows = top.map((t, i) => {
+      const bar = el("u");
+      bar.style.width = `${(t.n / top[0].n) * 100}%`;
+      return el(
+        "li",
+        {},
+        el(
           "button",
           {
             type: "button",
             class: "tag-row",
-            "data-tag": s.key,
-            disabled: s.key ? null : true,
+            "data-tag": t.key,
+            "data-i": showRadar ? i : null,
           },
-          dot,
-          el("span", { text: s.key ? `#${s.name}` : "Other" }),
+          el("span", { text: `#${t.name}` }),
           el("span", {
             class: "meta",
-            text: `${plural(s.n, "day")} · ${Math.round((s.n / total) * 100)}%`,
+            text: `${plural(t.n, "day")} · ${Math.round((t.n / days) * 100)}%`,
           }),
           el("span", { class: "bar" }, bar),
-        );
-        return el("li", {}, row);
-      }),
-    );
+        ),
+      );
+    });
+    if (sorted.length > top.length)
+      rows.push(
+        el("li", {
+          class: "more muted",
+          text: `+ ${plural(sorted.length - top.length, "more tag")}`,
+        }),
+      );
+    list.replaceChildren(...rows);
   }
 
   function setupTags() {
+    const jump = (tag) => {
+      setTag(tag);
+      $("#timeline").scrollIntoView({
+        behavior: reduceMotion() ? "auto" : "smooth",
+      });
+    };
     $("#tag-range").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-range]");
       if (!b) return;
@@ -875,12 +1170,31 @@
     });
     $("#tag-list").addEventListener("click", (e) => {
       const r = e.target.closest(".tag-row[data-tag]");
-      if (!r || !r.dataset.tag) return;
-      setTag(r.dataset.tag);
-      $("#timeline").scrollIntoView({
-        behavior: reduceMotion() ? "auto" : "smooth",
-      });
+      if (r?.dataset.tag) jump(r.dataset.tag);
     });
+    $("#radar").addEventListener("click", (e) => {
+      const c = e.target.closest(".rl");
+      if (c) jump(c.dataset.tag);
+    });
+    // Hovering a label or a list row lights up its point on the radar.
+    for (const root of [$("#radar"), $("#tag-list")]) {
+      root.addEventListener("pointerover", (e) => {
+        const t = e.target.closest("[data-i]");
+        if (t) hotAxis(+t.dataset.i, true);
+      });
+      root.addEventListener("pointerout", (e) => {
+        const t = e.target.closest("[data-i]");
+        if (t) hotAxis(+t.dataset.i, false);
+      });
+      root.addEventListener("focusin", (e) => {
+        const t = e.target.closest("[data-i]");
+        if (t) hotAxis(+t.dataset.i, true);
+      });
+      root.addEventListener("focusout", (e) => {
+        const t = e.target.closest("[data-i]");
+        if (t) hotAxis(+t.dataset.i, false);
+      });
+    }
   }
 
   /* ---------- PDF export (browser print, no libraries) ---------- */
@@ -1041,7 +1355,7 @@
       : who || "No entries yet";
     const repo = clean(profile.github);
     if (/^https:\/\//.test(repo)) {
-      const a = $("#repo-link");
+      const a = $("#github-link");
       a.href = repo;
       a.hidden = false;
     }
@@ -1105,11 +1419,19 @@
     renderTagChips();
     renderTimeline();
     setupTags();
+    radar.held = canReveal(); // radar waits until it is on screen
     renderTags();
     setupExport();
+    setupTip();
 
     $("#status").hidden = true;
     $("#app").hidden = false;
+    // Below the fold: hold the fill until each card is actually seen.
+    onFirstView($("#calendar"));
+    onFirstView($("#insights"), () => {
+      radar.held = false;
+      tweenRadar(new Array(radar.n).fill(0), radar.target, 1000);
+    });
     routeHash();
     addEventListener("hashchange", routeHash);
   }

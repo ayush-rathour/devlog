@@ -3,44 +3,111 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DevLog</title>
-    <meta name="description" content="A personal record of my development journey, one day at a time." />
+    <title>DevLog | AR.dev</title>
+    <meta
+      name="description"
+      content="A personal record of my development journey, one day at a time."
+    />
     <meta name="theme-color" content="#f7f8fa" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101828'/%3E%3Cpath d='M9 17l5 5 9-12' stroke='%2334d399' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23101828'/%3E%3Cpath d='M9 17l5 5 9-12' stroke='%2334d399' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..650&display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..650&display=swap"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <defs>
-        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
-        <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect width="18" height="18" x="3" y="4" rx="2"/></symbol>
-        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
-        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
-        <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-        <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
-        <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-        <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-        <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
-        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-        <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol>
-        <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
-        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
-        <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
-        <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z"/></symbol>
-        <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-        <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24">
+          <path
+            d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+          />
+        </symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24">
+          <path d="M8 2v4M16 2v4M3 10h18" />
+          <rect width="18" height="18" x="3" y="4" rx="2" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24">
+          <path
+            d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"
+          />
+        </symbol>
+        <symbol id="i-github" viewBox="0 0 24 24">
+          <path
+            d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+          />
+          <path d="M9 18c-4.51 2-5-2-7-2" />
+        </symbol>
+        <symbol id="i-left" viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6" />
+        </symbol>
+        <symbol id="i-right" viewBox="0 0 24 24">
+          <path d="m9 18 6-6-6-6" />
+        </symbol>
+        <symbol id="i-down" viewBox="0 0 24 24">
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect width="14" height="14" x="8" y="8" rx="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="M20 6 9 17l-5-5" />
+        </symbol>
+        <symbol id="i-bulb" viewBox="0 0 24 24">
+          <path
+            d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"
+          />
+        </symbol>
+        <symbol id="i-zap" viewBox="0 0 24 24">
+          <path
+            d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+          />
+        </symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24">
+          <path
+            d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"
+          />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path
+            d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+          />
+        </symbol>
+        <symbol id="i-pie" viewBox="0 0 24 24">
+          <path
+            d="M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z"
+          />
+        </symbol>
+        <symbol id="i-list" viewBox="0 0 24 24">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </symbol>
+        <symbol id="i-hash" viewBox="0 0 24 24">
+          <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+        </symbol>
       </defs>
     </svg>
 
-    <a class="skip" href="#timeline">Skip to timeline</a>
+    <a class="skip" href="#timeline">STT</a>
 
     <header class="site-header">
       <div class="wrap bar">
-        <a class="brand" href="#top" aria-label="DevLog home"><span class="logo"><svg class="ic"><use href="#i-check" /></svg></span>DevLog</a>
+        <a class="brand" href="#top" aria-label="DevLog home"
+          ><span class="logo"
+            ><svg class="ic"><use href="#i-check" /></svg></span
+          >DevLog</a
+        >
         <nav aria-label="Sections">
           <a href="#calendar">Calendar</a>
           <a href="#insights">Insights</a>
@@ -52,13 +119,28 @@
             <b id="streak-n">0</b><span>day streak</span>
           </div>
           <div class="menu-wrap">
-            <button type="button" class="btn dark" id="export-btn" aria-haspopup="true" aria-expanded="false" hidden>
+            <button
+              type="button"
+              class="btn dark"
+              id="export-btn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              hidden
+            >
               <svg class="ic"><use href="#i-download" /></svg>Export PDF
             </button>
             <div class="menu" id="export-menu" hidden></div>
           </div>
+          <a
+            id="github-link"
+            class="btn ghost"
+            href="#"
+            hidden
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg class="ic"><use href="#i-github" /></svg>GitHub</a
+          >
           <span id="header-year" class="muted yr"></span>
-          <a id="repo-link" class="btn ghost" href="#" hidden target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-github" /></svg>GitHub</a>
         </div>
       </div>
     </header>
@@ -68,14 +150,31 @@
         <div class="hero-text">
           <p id="today-status" class="pill">Loading…</p>
           <h1>Building. Learning. Documenting.</h1>
-          <p class="lede">A personal record of my development journey, one day at a time.</p>
+          <p class="lede">A log of my journey in development.</p>
           <p id="hero-meta" class="muted small"></p>
         </div>
-        <div class="week card" id="week-card" hidden>
-          <div class="card-title"><svg class="ic"><use href="#i-calendar" /></svg><h2>This week</h2></div>
+        <div class="week card pending" id="week-card">
+          <div class="card-title">
+            <svg class="ic"><use href="#i-calendar" /></svg>
+            <h2>This week</h2>
+          </div>
           <div class="week-days" id="week"></div>
-          <div class="heat-head"><h2>Last 26 weeks</h2><span class="muted small heat-key">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span></div>
-          <div class="heat" id="heat" aria-label="Activity over the last 26 weeks"></div>
+          <div class="heat-head">
+            <h2>Last 26 weeks</h2>
+            <span class="muted small heat-key"
+              >Less <i class="l0"></i><i class="l1"></i><i class="l2"></i
+              ><i class="l3"></i><i class="l4"></i> More</span
+            >
+          </div>
+          <div class="heat-wrap">
+            <div class="heat-months" id="heat-months" aria-hidden="true"></div>
+            <div
+              class="heat"
+              id="heat"
+              role="group"
+              aria-label="Activity over the last 26 weeks"
+            ></div>
+          </div>
         </div>
       </section>
 
@@ -88,31 +187,92 @@
         <dl class="stats" id="stats-grid" aria-label="Statistics"></dl>
 
         <section id="calendar" class="card cal">
-          <div class="cal-head">
-            <div class="cal-nav">
-              <button type="button" class="icon-btn" id="prev" aria-label="Previous month"><svg class="ic"><use href="#i-left" /></svg></button>
-              <h2 id="cal-title" aria-live="polite"></h2>
-              <button type="button" class="icon-btn" id="next" aria-label="Next month"><svg class="ic"><use href="#i-right" /></svg></button>
+          <div class="cal-body">
+            <div class="month-panel">
+              <div class="cal-nav">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  id="prev"
+                  aria-label="Previous month"
+                >
+                  <svg class="ic"><use href="#i-left" /></svg>
+                </button>
+                <div class="cal-title">
+                  <h2 id="cal-title" aria-live="polite"></h2>
+                  <p id="cal-summary" class="muted"></p>
+                </div>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  id="next"
+                  aria-label="Next month"
+                >
+                  <svg class="ic"><use href="#i-right" /></svg>
+                </button>
+              </div>
+              <div class="cal-grid" id="cal-weekdays" aria-hidden="true"></div>
+              <div class="cal-grid" id="cal-days"></div>
+              <p class="ring-key muted" aria-hidden="true">
+                <span><i class="rk r1"></i>1</span
+                ><span><i class="rk r2"></i>2-3</span
+                ><span><i class="rk r3"></i>4-5</span
+                ><span><i class="rk r4"></i>6+</span>
+              </p>
             </div>
-            <label class="field"><span class="sr">Year</span><select id="cal-year"></select></label>
+            <div class="year-panel">
+              <div class="year-head">
+                <h3 id="year-sum"></h3>
+                <div class="year-ctl">
+                  <span class="muted small heat-key" aria-hidden="true"
+                    >Less <i class="l0"></i><i class="l1"></i><i class="l2"></i
+                    ><i class="l3"></i><i class="l4"></i> More</span
+                  >
+                  <label class="field"
+                    ><span class="sr">Year</span
+                    ><select id="cal-year"></select
+                  ></label>
+                </div>
+              </div>
+              <div
+                class="months"
+                id="months"
+                role="group"
+                aria-label="Activity by month"
+              ></div>
+              <div class="facts" id="facts"></div>
+            </div>
           </div>
-          <p id="cal-summary" class="muted small"></p>
-          <div class="cal-grid" id="cal-weekdays" aria-hidden="true"></div>
-          <div class="cal-grid" id="cal-days"></div>
-          <div class="year-strip" id="year-strip" aria-label="Activity by month"></div>
         </section>
 
         <section id="insights" class="card">
-          <div class="cal-head">
-            <div class="card-title"><svg class="ic"><use href="#i-pie" /></svg><h2>Where your time went</h2></div>
+          <div class="card-head">
+            <div class="card-title">
+              <svg class="ic"><use href="#i-pie" /></svg>
+              <h2>Where your time went</h2>
+            </div>
             <div class="seg" id="tag-range" role="group" aria-label="Range">
-              <button type="button" data-range="all" aria-pressed="true">All time</button>
-              <button type="button" data-range="year" aria-pressed="false">This year</button>
-              <button type="button" data-range="month" aria-pressed="false">This month</button>
+              <button type="button" data-range="all" aria-pressed="true">
+                All time
+              </button>
+              <button type="button" data-range="year" aria-pressed="false">
+                This year
+              </button>
+              <button type="button" data-range="month" aria-pressed="false">
+                This month
+              </button>
             </div>
           </div>
-          <div class="donut-wrap">
-            <div class="donut" id="donut" role="img" aria-label="Tag breakdown"></div>
+          <div class="ins-wrap">
+            <figure class="ins-radar" id="radar-box">
+              <div
+                class="radar"
+                id="radar"
+                role="group"
+                aria-label="Radar chart of your tags"
+              ></div>
+              <figcaption id="radar-note" class="muted small"></figcaption>
+            </figure>
             <ol class="tag-list" id="tag-list"></ol>
           </div>
         </section>
@@ -120,15 +280,32 @@
         <section id="timeline">
           <div class="section-head">
             <h2>Timeline</h2>
-            <span id="result-count" class="muted small" aria-live="polite"></span>
+            <span
+              id="result-count"
+              class="muted small"
+              aria-live="polite"
+            ></span>
           </div>
           <form class="filters" role="search" onsubmit="return false;">
-            <label class="field grow search"><span class="sr">Search entries</span>
+            <label class="field grow search"
+              ><span class="sr">Search entries</span>
               <svg class="ic"><use href="#i-search" /></svg>
-              <input id="search" type="search" placeholder="Search anything you logged" autocomplete="off" />
-              <kbd>/</kbd></label>
-            <label class="field"><span class="sr">Filter by year</span><select id="filter-year"></select></label>
-            <label class="field"><span class="sr">Filter by month</span><select id="filter-month"></select></label>
+              <input
+                id="search"
+                type="search"
+                placeholder="Search anything you logged"
+                autocomplete="off"
+              />
+              <kbd>/</kbd></label
+            >
+            <label class="field"
+              ><span class="sr">Filter by year</span
+              ><select id="filter-year"></select
+            ></label>
+            <label class="field"
+              ><span class="sr">Filter by month</span
+              ><select id="filter-month"></select
+            ></label>
           </form>
           <div class="chips" id="tag-chips" aria-label="Filter by tag"></div>
           <div id="timeline-list"></div>
@@ -138,8 +315,9 @@
 
     <footer class="wrap foot muted small">
       <span id="foot-name">DevLog</span>
-      <span>Updated from <code>data/data.json</code></span>
+      <span>Data from <code>data.json</code></span>
     </footer>
+    <div id="tip" class="tip" role="tooltip" aria-hidden="true"></div>
     <div id="print-view" aria-hidden="true"></div>
     <script src="script.js"></script>
   </body>

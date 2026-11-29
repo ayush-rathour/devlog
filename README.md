@@ -31,7 +31,8 @@ Open `data/data.json` and add one line under `"days"`. The key is the date (`YYY
 "2026-11-30": {
   "title": "C Practice",
   "did": ["Practiced pointers in C #c", "Wrote 3 small programs #c"],
-  "learned": "Pointers click once I draw the memory layout."
+  "learned": "Pointers click once I draw the memory layout.",
+  "tags": "C, Learning"
 }
 ```
 
@@ -41,16 +42,18 @@ Rules of thumb:
 - `title`, `learned` and `tags` are optional. You can also add `"tags": "C, Learning"` explicitly.
 - One entry per date. Put commas between days, and none after the last one.
 - Order does not matter; the site sorts newest first.
-- Calendar shading by number of things done: 1, 2-3, 4-5, 6 or more.
+- Calendar rings fill by number of things done: 1 (a quarter), 2-3 (half), 4-5 (three quarters), 6 or more (solid). The heatmaps use the same four steps.
 - The older `"entries": [ { "date": ... } ]` format still works.
 
-`profile` is optional: `name`, `title`, and `github` (a full `https://` repo URL that adds a header link).
+`profile` is optional: `name`, `title`, and `github` (a full `https://` profile URL that adds a header link).
 
 ## Features that need no setup
 
-- **Last 26 weeks:** a heatmap of your recent activity next to the this-week strip. Click any square to jump to that day.
+- **Last 26 weeks:** a heatmap of your recent activity next to the this-week strip, with month labels. Click any square to jump to that day.
+- **Calendar:** one compact card. The left side is the month as progress rings; the right side is the whole year as twelve mini-months (click one to open it) plus the month's best day, top tag and longest run. Hover any day for a quick summary.
 - **Streak** (header): consecutive logged days up to today. It stays alive until you miss a full day. Hover for your longest streak.
-- **Where your time went:** donut and ranking of your `#tags` for all time, this year or this month. Click a tag to filter the timeline.
+- **Where your time went:** a radar of your top 8 `#tags` (it needs at least 3) with a ranked list beside it, for all time, this year or this month. Click a label or a row to filter the timeline.
+- **Motion:** one sequence on load (this-week dots, the heatmap filling in, a ping on today). The calendar and radar play the same fill once, the first time they scroll into view. Both are skipped when the visitor prefers reduced motion. To turn them off, set `onLoad` / `onReveal` to `false` in the `MOTION` object at the top of `script.js`.
 - **Shareable links:** hover an entry and press _Copy link_, or click any calendar day. Links look like `https://devlog.ayushrathour.site/#2026-11-29` and open straight to that day.
 - **Export PDF:** header button. Choose the month shown, the year, or everything, then pick _Save as PDF_ in the print dialog. Uses the browser, no libraries.
 
