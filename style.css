@@ -773,7 +773,7 @@ select {
   height: 4px;
   margin-left: -2px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--acc);
 }
 button.day {
   cursor: pointer;
@@ -1309,11 +1309,11 @@ input:focus {
   margin: 16px 0 8px;
 }
 .chip {
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: #fff;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 550;
   color: var(--muted);
   cursor: pointer;
