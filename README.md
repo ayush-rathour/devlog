@@ -1,87 +1,77 @@
 # DevLog
 
-A personal developer journal and timeline. It is display-only: you edit one JSON file, and the website turns it into a statistics overview, a yearly activity heatmap and a searchable timeline.
+A personal developer journal. It is display-only: you edit one JSON file, and the site turns it into streaks, a monthly calendar, a this-week strip and a searchable timeline.
 
-**Live:** https://devlog-ar.pages.dev and https://devlog.ayushrathour.site
+**Live:** https://devlog.ayushrathour.site
 
-## Technologies
-
-HTML5, CSS3, vanilla JavaScript and JSON. No frameworks, no build step, no external requests.
-
-## Project structure
+Built with HTML, CSS, vanilla JavaScript and JSON. No frameworks and no build step. Light theme only. The only external request is Google Fonts (Bricolage Grotesque and Inter); remove the two `<link>` tags in `index.html` to go fully offline, and the system font fallbacks take over.
 
 ```text
 DevLog/
-├── index.html        Page structure
-├── style.css         All styling and responsive layout
-├── script.js         Reads the JSON and renders everything
-├── data/
-│   └── data.json     The only file you edit
+├── index.html
+├── style.css
+├── script.js
+├── data/data.json    <- the only file you edit
 └── README.md
 ```
 
-## Adding a new entry
+## Logging a day
 
-1. Open `data/data.json`.
-2. Add an object to the `entries` array (order does not matter; the site sorts newest first).
-3. Save, commit and push.
+Open `data/data.json` and add one line under `"days"`. The key is the date (`YYYY-MM-DD`).
+
+**Quickest form: just a list of things you did.**
 
 ```json
-{
-  "date": "2026-11-30",
+"2026-11-30": ["Practiced pointers in C #c", "Wrote 3 small programs #c"]
+```
+
+**Fuller form, when you want a title or a lesson:**
+
+```json
+"2026-11-30": {
   "title": "C Practice",
-  "activities": [
-    "Practiced pointers in C",
-    "Wrote 3 small programs"
-  ],
-  "learning": "Pointers are easier once I draw the memory layout.",
-  "tags": ["C", "Learning"]
+  "did": ["Practiced pointers in C #c", "Wrote 3 small programs #c"],
+  "learned": "Pointers click once I draw the memory layout."
 }
 ```
 
-Remember the comma between entries, and no trailing comma after the last one.
+Rules of thumb:
 
-## JSON format
+- Add `#tags` anywhere in a line. They become tag chips and are removed from the displayed text. New tags need no setup.
+- `title`, `learned` and `tags` are optional. You can also add `"tags": "C, Learning"` explicitly.
+- One entry per date. Put commas between days, and none after the last one.
+- Order does not matter; the site sorts newest first.
+- Calendar shading by number of things done: 1, 2-3, 4-5, 6 or more.
+- The older `"entries": [ { "date": ... } ]` format still works.
 
-| Field | Required | Notes |
-|---|---|---|
-| `profile.name`, `profile.title`, `profile.description` | No | Shown in the hero line and footer |
-| `profile.github` | No | Full `https://` repository URL; shows a GitHub link in the header. Leave `""` to hide it |
-| `entries[].date` | **Yes** | `YYYY-MM-DD`. Entries with a missing or invalid date are skipped (see the browser console) |
-| `entries[].title` | No | Short heading |
-| `entries[].activities` | No | Array of strings, one bullet each. Heatmap intensity uses this count |
-| `entries[].learning` | No | One note |
-| `entries[].tags` | No | Array of strings. New tags work automatically |
+`profile` is optional: `name`, `title`, and `github` (a full `https://` repo URL that adds a header link).
 
-Several entries on the same date are allowed; the heatmap adds their activities together. An entry with no activities still counts as one for that day.
+## Features that need no setup
 
-Heatmap shades by activities per day: 1, 2-3, 4-5, 6 or more.
+- **Last 26 weeks:** a heatmap of your recent activity next to the this-week strip. Click any square to jump to that day.
+- **Streak** (header): consecutive logged days up to today. It stays alive until you miss a full day. Hover for your longest streak.
+- **Where your time went:** donut and ranking of your `#tags` for all time, this year or this month. Click a tag to filter the timeline.
+- **Shareable links:** hover an entry and press _Copy link_, or click any calendar day. Links look like `https://devlog.ayushrathour.site/#2026-11-29` and open straight to that day.
+- **Export PDF:** header button. Choose the month shown, the year, or everything, then pick _Save as PDF_ in the print dialog. Uses the browser, no libraries.
 
 ## Run locally
 
-Browsers block `fetch` on `file://` pages, so use any static server from the project folder:
+Browsers block data loading on `file://` pages, so serve the folder:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000. (Python is only a local convenience; the site itself does not use it.)
+Open http://localhost:8000.
 
-## Push updates
+## Publish an update
 
 ```bash
 git add data/data.json
-git commit -m "Add entry for 2026-11-30"
+git commit -m "Log 2026-11-30"
 git push
 ```
 
-## Cloudflare Pages deployment
+## Cloudflare Pages
 
-1. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and choose this repository.
-2. Framework preset: **None**.
-3. Build command: leave empty.
-4. Build output directory: `/` (the folder containing `index.html`).
-5. Deploy. The site is available at `https://devlog-ar.pages.dev`.
-6. Under **Custom domains**, add `devlog.ayushrathour.site` and create the DNS record Cloudflare suggests.
-
-Every push to the connected branch redeploys automatically.
+Connect the GitHub repo, framework preset **None**, build command empty, output directory `/` (the folder containing `index.html`). Add `devlog.ayushrathour.site` under Custom domains. Every push redeploys automatically.
