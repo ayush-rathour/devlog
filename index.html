@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevLog</title>
+  <meta name="description" content="A personal record of my development journey, one day at a time.">
+  <meta name="theme-color" content="#0e1013">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1013'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%2339d353'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23006d32'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%23006d32'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%231b1f25'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#timeline">Skip to timeline</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="DevLog home"><span class="mark" aria-hidden="true"></span>DevLog</a>
+      <nav aria-label="Sections">
+        <a href="#stats">Overview</a>
+        <a href="#activity">Activity</a>
+        <a href="#timeline">Timeline</a>
+      </nav>
+      <div class="bar-end">
+        <span id="header-year" class="muted mono"></span>
+        <a id="repo-link" class="repo" href="#" hidden target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <h1>Building. Learning. Documenting.</h1>
+      <p class="lede">A personal record of my development journey, one day at a time.</p>
+      <p class="meta"><span class="live" aria-hidden="true"></span><span id="hero-meta">Loading journal…</span></p>
+    </section>
+
+    <div id="status" class="wrap status" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading journal…</p>
+    </div>
+
+    <div id="app" hidden>
+      <section id="stats" class="wrap" aria-label="Statistics">
+        <dl class="stats" id="stats-grid"></dl>
+      </section>
+
+      <section id="activity" class="wrap">
+        <div class="card">
+          <div class="card-head">
+            <h2>Activity</h2>
+            <label class="field inline">
+              <span class="sr">Year</span>
+              <select id="heatmap-year"></select>
+            </label>
+          </div>
+          <p id="heatmap-summary" class="muted small"></p>
+          <div class="heatmap-scroll" id="heatmap-scroll">
+            <div class="heatmap" id="heatmap"></div>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span>Less</span>
+            <i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i>
+            <span>More</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="timeline" class="wrap">
+        <div class="section-head">
+          <h2>Timeline</h2>
+          <span id="result-count" class="muted small" aria-live="polite"></span>
+        </div>
+        <form class="filters" id="filters" role="search" onsubmit="return false">
+          <label class="field grow">
+            <span class="sr">Search entries</span>
+            <input id="search" type="search" placeholder="Search titles, activities, learning notes, tags" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="sr">Filter by year</span>
+            <select id="filter-year"></select>
+          </label>
+          <label class="field">
+            <span class="sr">Filter by month</span>
+            <select id="filter-month"></select>
+          </label>
+        </form>
+        <div id="timeline-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap foot muted small">
+    <span id="foot-name">DevLog</span>
+    <span>Updated from <code>data/data.json</code></span>
+  </footer>
+
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <script src="script.js"></script>
+</body>
+</html>
