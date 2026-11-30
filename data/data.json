@@ -6,13 +6,22 @@
   },
   "days": {
     "2026-11-29": {
-      "title": "DevLog",
+      "title": "DevLog & Portfolio",
       "did": [
         "Initial Commit of DevLog",
         "Premium Redesign of DevLog insipred by FinTrack",
         "Added Brand Icons in Portfolio & Updated Milestones and Projects"
       ],
       "tags": "HTML, CSS, JS, JSON"
+    },
+    "2026-11-30": {
+      "title": "Portfolio, Link Space & DevLog",
+      "did": [
+        "Updated Certificates UI/UX & Loading",
+        "Added new project links & improved UI/UX",
+        "Updated Month Panel & Radar in DevLog"
+      ],
+      "tags": "HTML, CSS, JS, JSON, SVG"
     }
   }
 }

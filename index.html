@@ -264,14 +264,20 @@
             </div>
           </div>
           <div class="ins-wrap">
-            <figure class="ins-radar" id="radar-box">
+            <figure class="ins-web" id="web-box">
               <div
-                class="radar"
-                id="radar"
+                class="web"
+                id="web"
                 role="group"
-                aria-label="Radar chart of your tags"
+                aria-label="Web of your tags: bubble size is days logged, lines join tags used on the same day"
               ></div>
-              <figcaption id="radar-note" class="muted small"></figcaption>
+              <figcaption class="muted small">
+                <span id="web-note" aria-live="polite"></span>
+                <span
+                  >Bubble size is days logged. Lines join tags used on the same
+                  day.</span
+                >
+              </figcaption>
             </figure>
             <ol class="tag-list" id="tag-list"></ol>
           </div>

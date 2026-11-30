@@ -310,7 +310,7 @@
   /* ---------- Motion ---------- */
 
   // One orchestrated moment on load (week dots, then the heatmap wave, then a ping on today).
-  // `onReveal` replays the same fill once when the calendar and radar first scroll into view.
+  // `onReveal` replays the same fill once when the calendar and tag web first scroll into view.
   const MOTION = { onLoad: true, onReveal: true };
 
   /** Runs `play` the first time `node` is on screen. Returns true if it took over. */
@@ -469,6 +469,26 @@
     return { min, max };
   }
 
+  // Progress ring for a calendar day (pathLength 100 so --p maps straight to the arc).
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function ringSvg() {
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 44 44");
+    svg.setAttribute("class", "dr");
+    svg.setAttribute("aria-hidden", "true");
+    for (const cls of ["dt", "da"]) {
+      const c = document.createElementNS(SVGNS, "circle");
+      c.setAttribute("class", cls);
+      c.setAttribute("cx", "22");
+      c.setAttribute("cy", "22");
+      c.setAttribute("r", "19");
+      c.setAttribute("pathLength", "100");
+      c.setAttribute("transform", "rotate(-90 22 22)"); // start at 12 o'clock
+      svg.append(c);
+    }
+    return svg;
+  }
+
   const firstOffset = (y, m) =>
     (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // Monday first
   const daysIn = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -479,6 +499,9 @@
     const { min, max } = monthBounds();
     const index = y * 12 + m;
 
+    document.querySelectorAll(".ring-key .rk").forEach((k) => {
+      if (!k.firstChild) k.append(ringSvg());
+    });
     $("#cal-title").textContent = `${MONTHS[m]} ${y}`;
     $("#prev").disabled = index <= min;
     $("#next").disabled = index >= max;
@@ -510,6 +533,7 @@
           "aria-label": `${formatDate(date)}: ${plural(e.count, "activity")}`,
           style: wave,
         },
+        ringSvg(),
         el("span", { text: d }),
       );
     });
@@ -949,72 +973,42 @@
     setTimeout(() => target.classList.remove("flash"), 1800);
   }
 
-  /* ---------- Tag radar ---------- */
+  /* ---------- Tag web ---------- */
 
-  const MAX_AXES = 8;
-  const MIN_AXES = 3;
+  // Tags sit on an orbit, ranked clockwise from the top. Bubble size is days logged;
+  // a line joins two tags that were used on the same day, and gets heavier the more days they share.
+  const MAX_NODES = 8;
+  const MIN_NODES = 2;
+  const RING = 31; // orbit radius, in % of the square box
   let tagRange = "all";
-  const radar = {
-    n: 0,
-    vals: [],
-    target: [],
-    shape: null,
-    dots: [],
-    raf: 0,
-    held: false,
-  };
+  const web = { nodes: [], links: [], notes: [], idle: "" };
   const svgEl = (tag, attrs) => {
     const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     return n;
   };
-  const unit = (i, n) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; // first axis points straight up
-    return [Math.cos(a), Math.sin(a)];
+  const spot = (i, n) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; // first tag sits straight up
+    return [50 + Math.cos(a) * RING, 50 + Math.sin(a) * RING];
   };
+  const shade = (r) => (r > 0.75 ? 4 : r > 0.5 ? 3 : r > 0.25 ? 2 : 1); // same 4 steps as the heatmaps
 
-  function paintRadar(vals) {
-    radar.vals = vals;
-    radar.shape?.setAttribute(
-      "points",
-      vals
-        .map((v, i) =>
-          unit(i, vals.length)
-            .map((u) => (u * v).toFixed(4))
-            .join(","),
-        )
-        .join(" "),
-    );
-    radar.dots.forEach((dot, i) => {
-      const [ux, uy] = unit(i, vals.length);
-      dot.setAttribute("cx", (ux * vals[i]).toFixed(4));
-      dot.setAttribute("cy", (uy * vals[i]).toFixed(4));
-    });
-  }
-
-  function tweenRadar(from, to, ms) {
-    cancelAnimationFrame(radar.raf);
-    if (reduceMotion() || !ms) return paintRadar(to);
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / ms);
-      const ease = 1 - Math.pow(1 - k, 3);
-      paintRadar(
-        to.map((v, i) => (from[i] ?? 0) + (v - (from[i] ?? 0)) * ease),
+  function hotNode(i, on) {
+    $("#web").classList.toggle("focus", on);
+    web.nodes.forEach((node, j) => {
+      const near = web.links.some(
+        (l) => (l.a === i && l.b === j) || (l.b === i && l.a === j),
       );
-      if (k < 1) radar.raf = requestAnimationFrame(step);
-    };
-    radar.raf = requestAnimationFrame(step);
-  }
-
-  function hotAxis(i, on) {
-    radar.dots[i]?.classList.toggle("hot", on);
-    $("#radar")
-      .querySelector(`.rl[data-i="${i}"]`)
-      ?.classList.toggle("hot", on);
+      node.classList.toggle("hot", on && j === i);
+      node.classList.toggle("near", on && near);
+    });
+    web.links.forEach((l) =>
+      l.path.classList.toggle("on", on && (l.a === i || l.b === i)),
+    );
     $("#tag-list")
       .querySelector(`.tag-row[data-i="${i}"]`)
       ?.classList.toggle("hot", on);
+    $("#web-note").textContent = (on && web.notes[i]) || web.idle;
   }
 
   function renderTags() {
@@ -1032,22 +1026,24 @@
       days++;
       for (const t of e.tags) {
         const k = t.toLowerCase();
-        const c = counts.get(k) || { name: t, key: k, n: 0 };
+        const c = counts.get(k) || { name: t, key: k, n: 0, last: "" };
         c.n++;
+        if (e.date > c.last) c.last = e.date;
         counts.set(k, c);
       }
     }
     const sorted = [...counts.values()].sort(
       (a, b) => b.n - a.n || a.name.localeCompare(b.name),
     );
-    const top = sorted.slice(0, MAX_AXES);
-    const box = $("#radar-box"),
-      host = $("#radar"),
+    const top = sorted.slice(0, MAX_NODES);
+    const box = $("#web-box"),
+      host = $("#web"),
       list = $("#tag-list");
-    const showRadar = top.length >= MIN_AXES;
-    box.hidden = !showRadar;
-    $(".ins-wrap").classList.toggle("solo", !showRadar);
-    cancelAnimationFrame(radar.raf);
+    const showWeb = top.length >= MIN_NODES;
+    box.hidden = !showWeb;
+    $(".ins-wrap").classList.toggle("solo", !showWeb);
+    web.nodes = [];
+    web.links = [];
 
     if (!sorted.length) {
       list.replaceChildren(
@@ -1059,64 +1055,92 @@
       return;
     }
 
-    if (showRadar) {
+    if (showWeb) {
       const n = top.length;
-      const max = Math.max(4, Math.ceil(top[0].n / 4) * 4); // rings land on whole numbers
-      const target = top.map((t) => t.n / max);
-      const poly = (k) =>
-        Array.from({ length: n }, (_, i) =>
-          unit(i, n)
-            .map((u) => (u * k).toFixed(4))
-            .join(","),
-        ).join(" ");
+      const ref = Math.max(4, top[0].n); // bubbles keep a sensible scale on a young log
+      const weekAgo = addDays(now, -6);
 
-      const g = svgEl("g", { class: "rg" });
-      [0.25, 0.5, 0.75, 1].forEach((k) =>
-        g.append(
-          svgEl("polygon", {
-            class: `ring${k === 1 ? " out" : ""}`,
-            points: poly(k),
-          }),
-        ),
-      );
-      for (let i = 0; i < n; i++) {
-        const [ux, uy] = unit(i, n);
-        g.append(
-          svgEl("line", { class: "spoke", x1: 0, y1: 0, x2: ux, y2: uy }),
-        );
+      // Count the days each pair of visible tags shared.
+      const slot = new Map(top.map((t, i) => [t.key, i]));
+      const pairs = new Map();
+      for (const e of state.entries) {
+        if (!e.date.startsWith(prefix)) continue;
+        const ix = [...new Set(e.tags.map((t) => slot.get(t.toLowerCase())))]
+          .filter((i) => i !== undefined)
+          .sort((a, b) => a - b);
+        for (let x = 0; x < ix.length; x++)
+          for (let y = x + 1; y < ix.length; y++) {
+            const k = `${ix[x]}-${ix[y]}`;
+            pairs.set(k, (pairs.get(k) || 0) + 1);
+          }
       }
-      radar.shape = svgEl("polygon", { class: "shape" });
-      radar.dots = top.map(() => svgEl("circle", { class: "dot", r: 0.05 }));
-      g.append(radar.shape, ...radar.dots);
+      const links = [...pairs]
+        .map(([k, shared]) => {
+          const [a, b] = k.split("-").map(Number);
+          return { a, b, shared };
+        })
+        .sort((p, q) => p.shared - q.shared); // heaviest drawn last, on top
+      const heaviest = links.length ? links[links.length - 1].shared : 1;
+
       const svg = svgEl("svg", {
         viewBox: "0 0 100 100",
         "aria-hidden": "true",
       });
-      svg.append(g);
-
-      const chips = top.map((t, i) => {
-        const [ux, uy] = unit(i, n);
-        const label = `${t.name}: ${plural(t.n, "day")}`;
-        return el("button", {
-          type: "button",
-          class: "rl tp",
-          "data-tag": t.key,
-          "data-i": i,
-          "data-tip-text": label,
-          "aria-label": `${label}. Show entries`,
-          style: `--ux:${ux.toFixed(4)};--uy:${uy.toFixed(4)}`,
-          text: t.name,
+      svg.append(svgEl("circle", { class: "orbit", cx: 50, cy: 50, r: RING }));
+      links.forEach((l, k) => {
+        const [ax, ay] = spot(l.a, n);
+        const [bx, by] = spot(l.b, n);
+        const cx = (ax + bx) / 2 + (50 - (ax + bx) / 2) * 0.6; // bow each line toward the middle
+        const cy = (ay + by) / 2 + (50 - (ay + by) / 2) * 0.6;
+        l.path = svgEl("path", {
+          class: "wl",
+          d: `M${ax.toFixed(2)} ${ay.toFixed(2)}Q${cx.toFixed(2)} ${cy.toFixed(2)} ${bx.toFixed(2)} ${by.toFixed(2)}`,
+          pathLength: 1,
+          "stroke-width": (0.3 + 1.2 * (l.shared / heaviest)).toFixed(2),
+          style: `--k:${k};--o:${(0.1 + 0.26 * (l.shared / heaviest)).toFixed(2)}`,
         });
+        svg.append(l.path);
       });
-      host.replaceChildren(svg, ...chips);
-      $("#radar-note").textContent = `Outer ring = ${plural(max, "day")}`;
+      web.links = links;
 
-      // Morph from the previous shape; if it was never shown, grow from the centre once it scrolls into view.
-      const from = radar.n === n ? radar.vals : new Array(n).fill(0);
-      radar.n = n;
-      radar.target = target;
-      if (radar.held) paintRadar(new Array(n).fill(0));
-      else tweenRadar(from, target, 650);
+      // Each tag's closest partner, for the caption.
+      web.notes = top.map((t, i) => {
+        const mine = links
+          .filter((l) => l.a === i || l.b === i)
+          .sort((p, q) => q.shared - p.shared || p.a + p.b - (q.a + q.b))[0];
+        if (!mine) return `${t.name} has not shared a day with another tag yet`;
+        const other = top[mine.a === i ? mine.b : mine.a];
+        return `${t.name} goes with ${other.name} most: ${plural(mine.shared, "day")}`;
+      });
+      const best = links[links.length - 1];
+      web.idle = best
+        ? `Most often together: ${top[best.a].name} + ${top[best.b].name}, ${plural(best.shared, "day")}`
+        : "No two tags have shared a day yet";
+      $("#web-note").textContent = web.idle;
+
+      web.nodes = top.map((t, i) => {
+        const [x, y] = spot(i, n);
+        const d = 8 + 10 * Math.sqrt(t.n / ref);
+        const active = t.last >= weekAgo;
+        const label = `${t.name}: ${plural(t.n, "day")}${active ? ", used this week" : ""}`;
+        return el(
+          "button",
+          {
+            type: "button",
+            class: `wn tp s${shade(t.n / top[0].n)}${y < 50 - RING * 0.35 ? " up" : ""}`,
+            "data-tag": t.key,
+            "data-i": i,
+            "data-tip-text": label,
+            "aria-label": `${label}. Show entries`,
+            style: `--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--d:${d.toFixed(2)};--k:${i}`,
+          },
+          el("b", { text: t.n }),
+          el("span", { class: "wt", text: t.name }),
+          active ? el("i", { class: "live" }) : null,
+        );
+      });
+      host.classList.remove("focus");
+      host.replaceChildren(svg, ...web.nodes);
     }
 
     const rows = top.map((t, i) => {
@@ -1131,7 +1155,7 @@
             type: "button",
             class: "tag-row",
             "data-tag": t.key,
-            "data-i": showRadar ? i : null,
+            "data-i": showWeb ? i : null,
           },
           el("span", { text: `#${t.name}` }),
           el("span", {
@@ -1172,28 +1196,20 @@
       const r = e.target.closest(".tag-row[data-tag]");
       if (r?.dataset.tag) jump(r.dataset.tag);
     });
-    $("#radar").addEventListener("click", (e) => {
-      const c = e.target.closest(".rl");
+    $("#web").addEventListener("click", (e) => {
+      const c = e.target.closest(".wn");
       if (c) jump(c.dataset.tag);
     });
-    // Hovering a label or a list row lights up its point on the radar.
-    for (const root of [$("#radar"), $("#tag-list")]) {
-      root.addEventListener("pointerover", (e) => {
-        const t = e.target.closest("[data-i]");
-        if (t) hotAxis(+t.dataset.i, true);
-      });
-      root.addEventListener("pointerout", (e) => {
-        const t = e.target.closest("[data-i]");
-        if (t) hotAxis(+t.dataset.i, false);
-      });
-      root.addEventListener("focusin", (e) => {
-        const t = e.target.closest("[data-i]");
-        if (t) hotAxis(+t.dataset.i, true);
-      });
-      root.addEventListener("focusout", (e) => {
-        const t = e.target.closest("[data-i]");
-        if (t) hotAxis(+t.dataset.i, false);
-      });
+    // Hovering a bubble or a list row lights up the tag and the lines it shares with others.
+    const lit = (on) => (e) => {
+      const t = e.target.closest("[data-i]");
+      if (t) hotNode(+t.dataset.i, on);
+    };
+    for (const root of [$("#web"), $("#tag-list")]) {
+      root.addEventListener("pointerover", lit(true));
+      root.addEventListener("pointerout", lit(false));
+      root.addEventListener("focusin", lit(true));
+      root.addEventListener("focusout", lit(false));
     }
   }
 
@@ -1419,7 +1435,6 @@
     renderTagChips();
     renderTimeline();
     setupTags();
-    radar.held = canReveal(); // radar waits until it is on screen
     renderTags();
     setupExport();
     setupTip();
@@ -1428,10 +1443,7 @@
     $("#app").hidden = false;
     // Below the fold: hold the fill until each card is actually seen.
     onFirstView($("#calendar"));
-    onFirstView($("#insights"), () => {
-      radar.held = false;
-      tweenRadar(new Array(radar.n).fill(0), radar.target, 1000);
-    });
+    onFirstView($("#insights"));
     routeHash();
     addEventListener("hashchange", routeHash);
   }
