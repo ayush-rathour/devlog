@@ -8,28 +8,29 @@
     "2026-11-29": {
       "title": "DevLog Setup & Portfolio",
       "did": [
-        "Initial Commit of DevLog",
-        "Premium Redesign of DevLog insipred by FinTrack",
-        "Added Brand Icons in Portfolio & Updated Milestones and Projects"
+        "Initial DevLog commit",
+        "Premium redesign of DevLog inspired by FinTrack",
+        "Added brand icons to Portfolio and updated milestones and projects"
       ],
       "tags": "HTML, CSS, JS, JSON"
     },
     "2026-11-30": {
-      "title": "Updated UI/UX",
+      "title": "UI/UX Improvements",
       "did": [
-        "Updated Certificates layout & Loading (Portfolio)",
-        "Added new project links & improved UI/UX (Link Space)",
-        "Updated Month Panel & Radar (DevLog)",
-        "v18.4 with new Image Summary Bill (FinTrack)"
+        "Updated Certificates layout and loading experience (Portfolio)",
+        "Added new project links and improved UI/UX (Link Space)",
+        "Updated Month Panel and Radar (DevLog)",
+        "Released FinTrack v18.4 with a new Image Summary Bill"
       ],
-      "tags": "HTML, CSS, JS, JSON, UI/UX, IMG"
+      "tags": "HTML, CSS, JS, JSON, UI/UX, Images"
     },
     "2026-12-01": {
-      "title": "ayushrathour.site",
+      "title": "Domain & Favicon Updates",
       "did": [
-        "Fixed Domain DNS issue (All Subdomains)"
+        "Fixed domain DNS issues across all subdomains",
+        "Added a proper favicon to DevLog"
       ],
-      "tags": "DNS"
+      "tags": "DNS, Images"
     }
   }
 }

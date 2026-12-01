@@ -11,6 +11,7 @@ DevLog/
 ├── index.html
 ├── style.css
 ├── script.js
+├── favicons/         <- site icons (SVG, ICO, PNG, manifest)
 ├── data/data.json    <- the only file you edit
 └── README.md
 ```
@@ -56,6 +57,18 @@ Rules of thumb:
 - **Motion:** one sequence on load (this-week dots, the heatmap filling in, a ping on today). The calendar and tag web play the same fill once, the first time they scroll into view. Both are skipped when the visitor prefers reduced motion. To turn them off, set `onLoad` / `onReveal` to `false` in the `MOTION` object at the top of `script.js`.
 - **Shareable links:** hover an entry and press _Copy link_, or click any calendar day. Links look like `https://devlog.ayushrathour.site/#2026-11-29` and open straight to that day.
 - **Export PDF:** header button. Choose the month shown, the year, or everything, then pick _Save as PDF_ in the print dialog. Uses the browser, no libraries.
+
+## Favicon
+
+The icons live in `favicons/` and are linked from the `<head>` of `index.html`:
+
+- `favicon.svg`: main icon for modern browsers.
+- `favicon.ico`: 16, 32 and 48 px fallback for older browsers.
+- `apple-touch-icon.png`: 180 px, for iOS home screen and bookmarks.
+- `icon-192.png`, `icon-512.png`: Android and installed-app icons (maskable).
+- `site.webmanifest`: app name, colors and the two icons above. Its icon paths start with `/`, so serve the site from the domain root.
+
+To change the icon, edit `favicon.svg` and re-export the PNG and ICO files at the sizes above. Browsers cache favicons heavily, so hard refresh to see changes.
 
 ## Run locally
 
