@@ -30,7 +30,13 @@
         "Fixed domain DNS issues across all subdomains",
         "Added a proper favicon to DevLog"
       ],
-      "tags": "DNS, Images"
+      "tags": "DNS, Images",
+      "learning": "Explored DNS architecture, domain resolution, and how DNS works in practice"
+    },
+    "2026-12-02": {
+      "title": "PDF Layout & Design",
+      "did": ["Refined the exported PDF layout to improve visual consistency"],
+      "tags": "PDF, UI/UX, JS"
     }
   }
 }
