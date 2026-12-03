@@ -34,9 +34,13 @@
       "learning": "Explored DNS architecture, domain resolution, and how DNS works in practice"
     },
     "2026-12-02": {
-      "title": "PDF Layout & Design",
-      "did": ["Refined the exported PDF layout to improve visual consistency"],
-      "tags": "PDF, UI/UX, JS"
+      "title": "PDF Refinements, SEO & Brand icons",
+      "did": [
+        "Improved the exported PDF layout for better visual consistency",
+        "Added new brand icons to the Portfolio",
+        "Enhanced the Portfolio search index for improved SEO"
+      ],
+      "tags": "PDF, UI/UX, JS, SEO"
     }
   }
 }
