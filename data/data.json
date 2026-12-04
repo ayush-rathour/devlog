@@ -41,6 +41,15 @@
         "Enhanced the Portfolio search index for improved SEO"
       ],
       "tags": "PDF, UI/UX, JS, SEO"
+    },
+    "2026-12-03": {
+      "title": "Portfolio Projects, Milestones & Certificates Redesign",
+      "did": [
+        "Completely redesigned the Projects and Milestones pages with an improved layout and visual hierarchy",
+        "Added new certificates to the Portfolio",
+        "Updated certificate image backgrounds for a more polished presentation"
+      ],
+      "tags": "HTML, CSS, UI/UX, Images"
     }
   }
 }
