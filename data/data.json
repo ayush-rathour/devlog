@@ -50,6 +50,11 @@
         "Updated certificate image backgrounds for a more polished presentation"
       ],
       "tags": "HTML, CSS, UI/UX, Images"
+    },
+    "2026-12-07": {
+      "title": "Android Studio Setup",
+      "did": ["Started setting up the Android development environment"],
+      "tags": "Android, WebView"
     }
   }
 }
