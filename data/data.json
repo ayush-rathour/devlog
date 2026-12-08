@@ -51,10 +51,17 @@
       ],
       "tags": "HTML, CSS, UI/UX, Images"
     },
-    "2026-12-07": {
-      "title": "Android Studio Setup",
-      "did": ["Started setting up the Android development environment"],
-      "tags": "Android, WebView"
+    "2026-12-05": {
+      "title": "GitHub Profile README Improvements",
+      "did": ["Updated and enhanced GitHub Special Repository README.md"],
+      "tags": "GitHub, Markdown, README"
+    },
+    "2026-12-08": {
+      "title": "NOVIQ Core Feature Enhancements",
+      "did": [
+        "Revamped NOVIQ's core functionality with upgraded features and a refreshed product lineup"
+      ],
+      "tags": "TXT, Markdown, README, Shipping"
     }
   }
 }
