@@ -6,62 +6,75 @@
   },
   "days": {
     "2026-11-29": {
-      "title": "DevLog Setup & Portfolio",
+      "title": "DevLog Launch & Portfolio Updates",
       "did": [
-        "Initial DevLog commit",
-        "Premium redesign of DevLog inspired by FinTrack",
-        "Added brand icons to Portfolio and updated milestones and projects"
+        "Initialized the repository with the foundational project setup @DevLog",
+        "Redesigned the interface with a FinTrack-inspired visual aesthetic @DevLog",
+        "Integrated brand icons and updated milestones and project entries @Portfolio"
       ],
       "tags": "HTML, CSS, JS, JSON"
     },
     "2026-11-30": {
-      "title": "UI/UX Improvements",
+      "title": "Cross-Platform UI/UX Enhancements",
       "did": [
-        "Updated Certificates layout and loading experience (Portfolio)",
-        "Added new project links and improved UI/UX (Link Space)",
-        "Updated Month Panel and Radar (DevLog)",
-        "Released FinTrack v18.4 with a new Image Summary Bill"
+        "Refined the Certificates layout and loading states @Portfolio",
+        "Added new project links and polished the overall UI/UX @Link-Space",
+        "Upgraded the Month Panel and activity Radar components @DevLog",
+        "Shipped v18.4 featuring a new Image Summary Bill export @FinTrack"
       ],
       "tags": "HTML, CSS, JS, JSON, UI/UX, Images"
     },
     "2026-12-01": {
-      "title": "Domain & Favicon Updates",
+      "title": "DNS Resolution & Branding Polish",
       "did": [
-        "Fixed domain DNS issues across all subdomains",
-        "Added a proper favicon to DevLog"
+        "Resolved DNS configuration issues across all subdomains @Domains",
+        "Designed and added a custom favicon @DevLog"
       ],
       "tags": "DNS, Images",
-      "learning": "Explored DNS architecture, domain resolution, and how DNS works in practice"
+      "learning": "Explored DNS architecture, record propagation, and practical domain resolution"
     },
     "2026-12-02": {
-      "title": "PDF Refinements, SEO & Brand icons",
+      "title": "PDF Exports, SEO & Portfolio Icons",
       "did": [
-        "Improved the exported PDF layout for better visual consistency",
-        "Added new brand icons to the Portfolio",
-        "Enhanced the Portfolio search index for improved SEO"
+        "Refined exported PDF layouts for stronger visual consistency @FinTrack",
+        "Expanded the icon set with additional brand assets @Portfolio",
+        "Optimized the search index to improve discoverability and SEO @Portfolio"
       ],
       "tags": "PDF, UI/UX, JS, SEO"
     },
     "2026-12-03": {
-      "title": "Portfolio Projects, Milestones & Certificates Redesign",
+      "title": "Portfolio Projects, Milestones & Certificates Overhaul",
       "did": [
-        "Completely redesigned the Projects and Milestones pages with an improved layout and visual hierarchy",
-        "Added new certificates to the Portfolio",
-        "Updated certificate image backgrounds for a more polished presentation"
+        "Overhauled the Projects and Milestones pages with a cleaner layout and stronger visual hierarchy @Portfolio",
+        "Published new certificates to the showcase @Portfolio",
+        "Standardized certificate image backgrounds for a more cohesive presentation @Portfolio"
       ],
       "tags": "HTML, CSS, UI/UX, Images"
     },
     "2026-12-05": {
-      "title": "GitHub Profile README Improvements",
-      "did": ["Updated and enhanced GitHub Special Repository README.md"],
+      "title": "GitHub Profile README Revamp",
+      "did": [
+        "Restructured and polished the profile README.md for clearer presentation @GitHub"
+      ],
       "tags": "GitHub, Markdown, README"
     },
     "2026-12-08": {
-      "title": "NOVIQ Core Feature Enhancements",
+      "title": "NOVIQ Core Platform & Catalog Upgrade",
       "did": [
-        "Revamped NOVIQ's core functionality with upgraded features and a refreshed product lineup"
+        "Upgraded core functionality and launched a refreshed digital product lineup @NOVIQ"
       ],
       "tags": "TXT, Markdown, README, Shipping"
+    },
+    "2026-12-09": {
+      "title": "NOVIQ Delivery Desk & DevLog Project Tags",
+      "did": [
+        "Built a standalone Delivery Desk admin dashboard (DELIVER.html) for manual order fulfillment and queue tracking @NOVIQ",
+        "Added automated Web3Forms order parsing, UPI/UTR payment verification, and CSV export @NOVIQ",
+        "Implemented a Product Delivery Vault with IndexedDB zip caching, Google Drive link management, and 1-click Gmail Web / Gmail API dispatch @NOVIQ",
+        "Added Project tag parsing and badge rendering across the timeline and PDF exports @DevLog",
+        "Rewrote and standardized all historical journal entries with project context @DevLog"
+      ],
+      "tags": "HTML, CSS, JS, JSON, UI/UX, Shipping"
     }
   }
 }

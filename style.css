@@ -1549,6 +1549,19 @@ input:focus {
   border-radius: 50%;
   background: var(--l3);
 }
+.acts .proj {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  vertical-align: 1px;
+}
 .learning {
   display: flex;
   gap: 10px;

@@ -19,6 +19,7 @@
   ];
   const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   const TAG_RE = /(^|\s)#([\w+-]+)/g;
+  const PROJ_RE = /(^|\s)@([\w+-]+)/g;
   const DAY = 864e5;
 
   const $ = (sel) => document.querySelector(sel);
@@ -133,16 +134,24 @@
       t = clean(t).replace(/^#/, "");
       if (t && !tags.has(t.toLowerCase())) tags.set(t.toLowerCase(), t);
     };
+    const projects = [];
     const did = toList(o.did ?? o.activities)
-      .map((line) =>
-        line
+      .map((line) => {
+        let project = "";
+        const text = line
           .replace(TAG_RE, (_, lead, t) => {
             addTag(t);
             return lead;
           })
+          .replace(PROJ_RE, (_, lead, p) => {
+            project = p.replace(/-/g, " ");
+            projects.push(project);
+            return lead;
+          })
           .replace(/\s+/g, " ")
-          .trim(),
-      )
+          .trim();
+        return text ? { text, project } : null;
+      })
       .filter(Boolean);
     (Array.isArray(o.tags) ? o.tags : String(o.tags || "").split(",")).forEach(
       addTag,
@@ -156,7 +165,13 @@
       tags: [...tags.values()],
     };
     entry.count = Math.max(1, did.length);
-    entry.haystack = [entry.title, entry.learned, ...did, ...entry.tags]
+    entry.haystack = [
+      entry.title,
+      entry.learned,
+      ...did.map((d) => d.text),
+      ...projects,
+      ...entry.tags,
+    ]
       .join("\n")
       .toLowerCase();
     return entry;
@@ -733,7 +748,16 @@
         el(
           "ul",
           { class: "acts" },
-          ...e.did.map((line) => el("li", { text: line })),
+          ...e.did.map((item) =>
+            el(
+              "li",
+              {},
+              item.text,
+              item.project
+                ? el("span", { class: "proj", text: item.project })
+                : null,
+            ),
+          ),
         ),
       );
     if (e.learned)
@@ -1264,7 +1288,15 @@
           }),
           e.title ? el("h3", { text: e.title }) : null,
           e.did.length
-            ? el("ul", {}, ...e.did.map((l) => el("li", { text: l })))
+            ? el(
+                "ul",
+                {},
+                ...e.did.map((l) =>
+                  el("li", {
+                    text: l.project ? `${l.text} (${l.project})` : l.text,
+                  }),
+                ),
+              )
             : null,
           e.learned
             ? el("p", { class: "p-learn", text: `Learned: ${e.learned}` })
