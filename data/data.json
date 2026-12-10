@@ -75,6 +75,14 @@
         "Rewrote and standardized all historical journal entries with project context @DevLog"
       ],
       "tags": "HTML, CSS, JS, JSON, UI/UX, Shipping"
+    },
+    "2026-12-10": {
+      "title": "NOVIQ Architecture & Portfolio Copy Overhaul",
+      "did": [
+        "Restructured core platform architecture and refined interface copy across the site @NOVIQ",
+        "Rewrote the entire portfolio copy with dry humor and sarcastic commentary @Portfolio"
+      ],
+      "tags": "HTML, CSS, JS, Copywriting"
     }
   }
 }
