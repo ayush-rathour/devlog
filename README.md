@@ -2,7 +2,7 @@
 
 A personal developer journal. It is display-only: you edit one JSON file, and the site turns it into streaks, a monthly calendar, a this-week strip and a searchable timeline.
 
-**Live:** https://devlog.ayushrathour.site
+**Live:** https://devlog-ar.pages.dev
 
 Built with HTML, CSS, vanilla JavaScript and JSON. No frameworks and no build step. Light theme only. The only external request is Google Fonts (Bricolage Grotesque and Inter); remove the two `<link>` tags in `index.html` to go fully offline, and the system font fallbacks take over.
 
